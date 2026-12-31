@@ -18,6 +18,7 @@ for i in range(N): add(f'f_duck{i}',lambda i=i:dino(ph=i*TAU/N,duck=True,outfit=
 add('f_jump',lambda:dino('jump',outfit='duck',yaw=Y),DB,4.5); add('f_dead',lambda:dino('idle',look='dead',hatted=False,outfit='duck',yaw=Y),DB,4.5); add('f_stand',lambda:dino('idle',outfit='duck',yaw=-.62),DB,6)
 add('f_stuffed',lambda:dino('idle',outfit='duck',yaw=-.62,cheeks=True),DB,6); add('f_chew',lambda:dino('idle',outfit='duck',yaw=-.62,cheeks=True,look='shut'),DB,6)
 add('f_fat',lambda:dino('idle',outfit='duck',yaw=-1.0,fat=True),(-66,-126,66,12),6)
+add('f_fatfull',lambda:dino('idle',outfit='duck',yaw=-1.0,fat=True,cheeks=True),(-66,-126,66,12),6); add('f_fatchew',lambda:dino('idle',outfit='duck',yaw=-1.0,fat=True,cheeks=True,look='shut'),(-66,-126,66,12),6)
 add('mom',lambda:dino('idle',outfit='mom',hatted=False,flex='hold',yaw=-2.25),DB,6); add('mom_shut',lambda:dino('idle',outfit='mom',hatted=False,flex='hold',yaw=-2.25,look='shut'),DB,6)
 add('bcake',bcake,(-46,-92,46,10),5); add('candle',candle,(-4,-22,4,2),7)
 for k in range(2): add(f'bhouse{k}',lambda k=k:bhouse(k),(-54,-124,54,12),3); add(f'broc{k}',lambda k=k:broc(k),(-48,-116,48,8),3); add(f'sundae{k}',lambda k=k:sundae(k),(-106,-170,106,22),1.8,20)

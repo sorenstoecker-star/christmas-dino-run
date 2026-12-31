@@ -111,7 +111,7 @@ function sfx(k){
   if(k=='slurp'){noise(n,.9,.5,500,4,3600);tone(240,n,.9,.09,'sine',1100)}
   if(k=='gulp'){tone(420,n,.14,.4,'sine',120);tone(160,n+.13,.16,.4,'sine',420)}
   if(k=='blow')for(let i=0;i<5;i++)tone(200+i*70,n+i*.17,.15,.16,'sine',300+i*80);
-  if(k=='burp'){for(let i=0;i<22;i++)tone(rnd(70,105)*(1-i*.018),n+i*.05,.08,.55,'sawtooth',rnd(45,70));noise(n,1.1,.35,300,.8,160);tone(900,n+1,1.6,.05,'sine',200)}
+  if(k=='roll'){noise(n,2.4,.5,160,.8,90);for(let i=0;i<7;i++)tone(rnd(80,110),n+i*.33,.14,.4,'sine',50)}
   if(k=='party')[523,523,587,523,698,659].forEach((f,i)=>tone(f,n+[0,.18,.3,.55,.8,1.05][i],i==5?.5:.2,.14,'triangle'));
   if(k=='boot')[262,330,392,523,659,784].forEach((f,i)=>tone(f,n+i*.13,.12,.07,'square'));
   if(k=='error')[[620,0],[620,.2],[180,.42]].forEach(([f,a])=>tone(f,n+a,a>.4?.6:.13,.13,'square',a>.4?90:0));
@@ -565,11 +565,11 @@ function pantry(off){
   layer(off,.28,310,i=>{x.translate(150,G+4);const k=1.12+i%2*.1;x.scale(k,k);im(i%2?'candy':'broc'+(i>>1)%2)});
   haze(G+4,150,'8a');
 }
-/* the third ending: dinner, a burp, and a visit from Mom */
-const CUES3=[[2.2,'ho'],[4.3,'rumble'],[5.7,'pop'],[7.1,'chomp'],[7.5,'bonk'],[7.8,'chomp'],[8.2,'bonk'],[8.5,'chomp'],[8.9,'chomp'],[9.5,'slurp'],[10.9,'gulp'],[11.3,'blow'],[13.8,'burp'],[16.6,'thud'],[19.6,'party'],[22.4,'slurp'],[23.2,'gulp'],[23.6,'chomp'],[24.2,'chomp'],[24.8,'chomp'],[27.6,'rumble'],[29,'pop']];
+/* the third ending: dinner, and a visit from Mom. He stays round from here on */
+const CUES3=[[2.2,'ho'],[4.3,'rumble'],[5.7,'pop'],[7.1,'chomp'],[7.5,'bonk'],[7.8,'chomp'],[8.2,'bonk'],[8.5,'chomp'],[8.9,'chomp'],[9.5,'slurp'],[10.9,'gulp'],[11.3,'blow'],[13.8,'roll'],[16.3,'thud'],[19.6,'party'],[22.4,'slurp'],[23.2,'gulp'],[23.3,'blow'],[23.6,'chomp'],[24.2,'chomp'],[24.8,'chomp'],[27.6,'rumble'],[29,'pop']];
 const dinerX=()=>W<620?170:W*.33;
 function scene3(){
-  const M=bossX(),A=dinerX(),MX=A+168,ease=(a,b)=>{const u=Math.max(0,Math.min(1,(cut-a)/(b-a)));return u*u*(3-2*u)},on=(a,b)=>cut>a&&cut<b;
+  const M=bossX(),A=dinerX(),MX=A+178,ease=(a,b)=>{const u=Math.max(0,Math.min(1,(cut-a)/(b-a)));return u*u*(3-2*u)},on=(a,b)=>cut>a&&cut<b;
   x.save();foodSky(0);if(shake)x.translate(rnd(-5,5)*shake*3,rnd(-3,3)*shake*3);
   at(W*.14,Math.max(105,G*.3),1,0,()=>{glow(0,0,90,'#fff3c4',.6);im('cheesemoon')});
   const zm=Math.min(1.75,W/330),z=1+(zm-1)*ease(19,19.8),fx=A+84,fy=G-10;x.translate(fx+(W/2-fx)*ease(19,19.8),fy);x.scale(z,z);x.translate(-fx,-fy);
@@ -579,20 +579,24 @@ function scene3(){
   if(cut<7.3){const scared=cut>5.7;shadow(M,G+5,30);at(M+(scared?jit(1.6):0),G+3,1.25,scared?0:Math.sin(t*4)*.03,()=>im(scared?'ss_shock':'ss'))}
   if(cut>9.2)at(M+58,G+2,1,.12,()=>im('conehat'));
   /* the dino's places: arrives, pounces, floats, zooms about, lands */
-  let px=A,py=0,pic='f_stand',rot=0,k=1,sq=1;
+  let px=A,py=0,pic='f_stand',rot=0,k=1,sq=1,fat=0;
   if(cut<2){px=-60+(A+60)*cut/2;pic='r_run'+step8(px/21)}
   else if(on(4.3,5.6))px=A+jit(1.8);
   else if(on(7,7.3)){px=A+(M-A)*(cut-7)/.3;py=Math.sin((cut-7)/.3*Math.PI)*46;pic='f_jump'}
   else if(on(7.3,9.2))pic='';
   else if(on(9.2,11.2)){px=M;pic=cut<10.9&&Math.floor(cut*7)%2?'f_chew':cut<10.9?'f_stuffed':'f_stand'}
-  else if(on(11.2,13.8)){px=M;pic='f_fat';const u=cut-11.2;k=Math.min(1,.62+u*.7)+Math.sin(u*14)*.06*Math.exp(-u*2);py=ease(12,13.7)*120;rot=Math.sin(t*2)*.07*ease(12,13)}
-  else if(on(13.8,16.6)){const u=(cut-13.8)/2.8,g=u*TAU*2.4;pic='f_fat';px=M+(A-M)*u+Math.sin(g)*W*.3*(1-u);py=120*(1-u*u)+Math.sin(g*1.7)*Math.min(110,G*.3)*(1-u)+Math.sin(u*Math.PI)*50;rot=g*1.5+Math.sin(g*3)*.5;k=1-u*.42}
-  else if(on(16.6,17.3))sq=1-Math.cos((cut-16.6)*18)*.3*Math.exp(-(cut-16.6)*6);
-  else if(on(22.7,27.5))pic=cut<25&&Math.floor(cut*6)%2?'f_chew':'f_stuffed';
+  else if(cut>11.2){
+    /* blows up like a balloon, rolls back to his place, and swells a bit more after the cake */
+    const u=cut-11.2,v=cut-23.2,wob=(q,a)=>q>0?Math.sin(q*14)*a*Math.exp(-q*2):0;
+    fat=1;pic=on(23.2,27.5)?(cut<25.2&&Math.floor(cut*6)%2?'f_fatchew':'f_fatfull'):'f_fat';px=M;
+    k=Math.min(1,.62+u*.7)+wob(u,.07);
+    if(on(13.8,16.3)){const e=ease(13.8,16.3);px=M+(A-M)*e;rot=-e*TAU*Math.max(1,Math.round((M-A)/200));py=Math.abs(Math.sin(e*TAU*2))*7}
+    else if(cut>=16.3){px=A;sq=1-wob(cut-16.3,.16);if(v>0)k=1+.12*Math.min(1,v*1.6)+wob(v,.07)}
+  }
   if(on(27.6,28.9))px=A+jit(1.8);
   if(on(29,29.5))sq=1+Math.sin((cut-29)*20)*.08;
   dist=px;D.y=0;D.fx=px;D.fy=G-50-py;
-  if(pic){shadow(px,G+5,Math.max(12,30-py*.09),.8);x.save();x.translate(px,G+3-py);if(rot){x.translate(0,-52*k);x.rotate(rot);x.translate(0,52*k)}x.scale(k/sq,k*sq);im(pic);x.restore()}
+  if(pic){shadow(px,G+5,fat?38*k:30,.8);x.save();x.translate(px,G+3-py);if(rot){x.translate(0,-38*k);x.rotate(rot);x.translate(0,38*k)}x.scale(k/sq,k*sq);im(pic);x.restore()}
   if(on(9.4,10.8)){const l=46*(1-ease(9.5,10.75));x.save();x.beginPath();const a=M+23,b=G-41;x.moveTo(a,b);for(let i=1;i<=12;i++)x.lineTo(a+3+Math.sin(i*.8+t*24)*2.4*i/12*3,b+l*i/12);x.lineWidth=2.6;x.lineCap='round';x.strokeStyle='#c98f2a';x.stroke();x.lineWidth=1.6;x.strokeStyle='#ffe08a';x.stroke();x.restore()}
   /* a proper cartoon scuffle */
   if(on(7.25,9.25)){
@@ -601,26 +605,25 @@ function scene3(){
     for(let i=0;i<5;i++){const q=i*TAU/5+t*4;star(M+Math.cos(q)*62*g,G-46+Math.sin(q)*44*g,7,['#ffd23a','#ff5a4a','#4fb8ff'][i%3])}
     const n=Math.floor((cut-7.25)/.5),u=(cut-7.25)%.5/.5;shout(['CHOMP!','NOM NOM!','SLURP!','CRUNCH!'][n%4],M+[-46,50,-30,40][n%4],G-105-u*16,20,1-u*u);
   }
-  if(on(13.8,15.9)){shout('BUUUUURP!',W/2,G*.42,Math.min(46,W/11)*(1+Math.sin(cut*40)*.03),Math.min(1,(15.9-cut)*2),'#5fae34')}
   /* Mom, and the giant cake */
   if(cut>17.6){
     const u=Math.min(1,(cut-17.6)/1.8),mx=W+110+(MX-W-110)*u,bob=u<1?Math.abs(Math.sin(cut*9))*4:0;shadow(mx,G+5,42);
     at(mx,G+3-bob,1.4,0,()=>im(t%4<.13||on(29.6,30.6)?'mom_shut':'mom'));
-    if(cut<23.2){const e=ease(22.4,23.15),a=mx-76,b=G-34-bob;at(a+(A+22-a)*e,b+(G-44-b)*e-Math.sin(e*Math.PI)*34,.98-e*.92,-e*.7,()=>{im('bcake');if(e<.1)for(let i=0;i<5;i++)glow((i-2)*5.5,-81,9,'#ffc43a',.6+Math.sin(t*17+i*2)*.2)})}
+    if(cut<23.2){const e=ease(22.4,23.15),a=mx-76,b=G-34-bob;at(a+(A+20-a)*e,b+(G-52-b)*e-Math.sin(e*Math.PI)*34,.98-e*.92,-e*.7,()=>{im('bcake');if(e<.1)for(let i=0;i<5;i++)glow((i-2)*5.5,-81,9,'#ffc43a',.6+Math.sin(t*17+i*2)*.2)})}
     if(on(19.6,22.4))for(let i=0;i<26;i++){const v=(t*.5+i*.137)%1;at(A-60+i*37%290,G-165+v*165,1,t*5+i,()=>box(-1.6,-3,3.2,6,1,['#ff4d7a','#ffd23a','#4fd07a','#4fb8ff','#b26bff'][i%5]))}
   }
-  if(on(23.2,28.9))at(A+24,G-43,1.45,1.15+Math.sin(cut*12)*(cut<25?.16:.03),()=>{im('candle');glow(0,-18,9,'#ffc43a',.7)});
+  if(on(23.2,28.9))at(A+21,G+3-62*k,1.45,1.15+Math.sin(cut*12)*(cut<25?.16:.03),()=>{im('candle');glow(0,-18,9,'#ffc43a',.7)});
   for(const p of bits){x.globalAlpha=Math.min(1,p.l*3);el(p.x,p.y,p.r,p.r,p.c)}x.globalAlpha=1;
   const top=G-132,bz=1/z;
   const say=(a,b,l,s,c)=>{x.save();x.translate(a,b);x.scale(Math.max(.72,bz),Math.max(.72,bz));bubble(0,0,l,s,c,1);x.restore()};
   if(on(2.2,4.1))say(M,G-125,['HO HO HO!',"I'M DELICIOUS!"],2.2);
   if(on(4.3,5.6))say(A+8,G-104,['*grrrumble*'],4.3,'#8a4a1a');
   if(on(5.7,7))say(M,G-125,['...uh oh.'],5.7);
-  if(on(12.1,13.7))say(M,G-py-134,['I feel funny.'],12.1,'#1b5a31');
+  if(on(12.1,13.7))say(M,G-116,['I feel funny.'],12.1,'#1b5a31');
   if(on(19.6,22.3))say(MX+4,G-126,['Happy birthday,','sweetie!'],19.6,'#c2136b');
-  if(on(25,27.5))say(A+4,G-104,['Why does it','taste like wax?'],25,'#1b5a31');
-  if(on(27.6,28.9))say(A+4,G-104,['*grrrumble*'],27.6,'#8a4a1a');
-  if(cut>29&&!done)say(A+4,G-104,['Are there seconds?'],29,'#1b5a31');
+  if(on(25,27.5))say(A+4,G-126,['Why does it','taste like wax?'],25,'#1b5a31');
+  if(on(27.6,28.9))say(A+4,G-126,['*grrrumble*'],27.6,'#8a4a1a');
+  if(cut>29&&!done)say(A+4,G-126,['Are there seconds?'],29,'#1b5a31');
   snow();x.restore();if(done){x.fillStyle='#4a103055';x.fillRect(0,0,W,H)}
   lights();
 }
@@ -652,7 +655,7 @@ function epilogue(dt){
     const k=list[cue++][1];sfx(k);
     if(level==3){
       if(k=='chomp'||k=='bonk'){shake=calm?0:.1;const a=cut<12?bossX():dinerX()+24;for(let i=0;i<(cut<12?16:7);i++)bits.push({x:a+rnd(-20,20),y:G-rnd(30,60),vx:rnd(-190,190),vy:rnd(-260,-40),r:rnd(1.5,4.5),c:pick(cut<12?['#c81a10','#f6cf6a','#6b3318','#3f9a3a','#fdf3e4']:['#ff7ab5','#ffe28a','#fff3f8','#c9f2dd']),l:rnd(.4,.9)})}
-      if(k=='burp')shake=calm?0:.6;if(k=='thud'){shake=calm?0:.2;puff(18,dinerX())}
+      if(k=='thud'){shake=calm?0:.2;puff(18,dinerX())}
       continue;
     }
     if(level==2){
@@ -663,7 +666,6 @@ function epilogue(dt){
     if(k=='heave')puff(6,dragX(cut)+4);
     if(k=='bonk'){shake=calm?0:.16;for(let i=0;i<12;i++)bits.push({x:houseX()+pick([-90,90])+rnd(-10,10),y:G-rnd(10,110),vx:rnd(-160,160),vy:rnd(-200,-20),r:rnd(3,8),c:pick(['#fff','#fff','#ffd76a',RED]),l:rnd(.4,.8)})}
   }
-  if(level==3&&cut>13.8&&cut<16.5&&Math.random()<dt*60)bits.push({x:D.fx||0,y:D.fy||0,vx:rnd(-40,40),vy:rnd(-40,40),r:rnd(3,8),c:pick(['#cfe8a0','#e6f5c0','#a9d06a']),l:rnd(.4,.9),up:1});
   if(!done&&level==1&&cut>17.4){done=cut;card('The end?','Rest in peace, Santa. But a thousand years later... You scored '+total()+' points.','Play level 2')}
   if(!done&&level==3&&cut>32){done=cut;card('The end','For real this time. Happy birthday, dino! You scored '+total()+' points.','Play again')}
   if(!done&&level==2&&cut>18){done=cut;card('The end?','Mech Santa has stopped responding. And all that running made somebody hungry... You scored '+total()+' points.','Play level 3')}
