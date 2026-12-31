@@ -30,7 +30,7 @@ def eye(c,r,look=(.75,-.66,.05),state='open',mt=None,iris=('#7a3d08','#f2a92c'))
         s=np.array([.97,-.24,0]); 
         p=np.array(c)+np.array([.25,-.97,.1])*r*1.02
         for q in(-1,1): tube(smoothpath([p+(s*-.62+np.array([0,0,-q*.62]))*r,p+np.array([0,-.5,0]),p+(s*.62+np.array([0,0,q*.62]))*r],16),.95,mat('#15242c',rough=.3,coat=.6))
-def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3):
+def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3,outfit=None,flex=None):
     """same proportions as the drawn one: hips at 27, head at 53, faces +x"""
     s1,s2=math.sin(ph)*9,math.sin(ph+math.pi)*9
     if pose=='jump': s1,s2=-7,9
@@ -48,7 +48,10 @@ def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3)
     P+=legs
     arms=[]
     for y in(-1,1):
-        sh=(15,y*11,24) if duck else (9,y*12,32); el_=(sh[0]+5,y*14,sh[2]-6); ha=(sh[0]+11.5,y*13,sh[2]-4+(math.sin(ph*1+y)*1.2 if pose=='run' else 0)); arms.append((sh,el_,ha)); P+=[(cap(sh,el_,4.6,3.5),2.5),(cap(el_,ha,3.5,2.9),2)]
+        sh=(15,y*11,24) if duck else (9,y*12,32); el_=(sh[0]+5,y*14,sh[2]-6); ha=(sh[0]+11.5,y*13,sh[2]-4+(math.sin(ph*1+y)*1.2 if pose=='run' else 0))
+        if flex=='up': el_=(sh[0]+1,y*20,sh[2]+1); ha=(sh[0]+3,y*19,sh[2]+11)
+        if flex=='in': el_=(sh[0]+7,y*13,sh[2]-5); ha=(sh[0]+11,y*4,sh[2]+1)
+        arms.append((sh,el_,ha)); P+=[(cap(sh,el_,4.6,3.5),2.5),(cap(el_,ha,3.5,2.9),2)]
     body=union(P)
     def mz(p): return hz-8.2+((p[...,0]-hx-15)/9)**2*2.4
     def f(p):
@@ -91,7 +94,8 @@ def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3)
     if look=='open':
         for s in(-1,1): pass
     # scarf
-    if not beard or True:
+    if outfit: OUTFITS[outfit](body,hx,hz,duck,dz)
+    if outfit!='duck':
         if duck: P0=ring((17,0,28.5),11.6,11.4,.75); tl=[(8,-8,30),(0,-12,29),(-10,-13,31),(-20,-12,33+w)]
         else: P0=ring((5.6,0,41.4),12.2,12.2,.12,wob=.4); tl=[(0,-11,40),(-8,-13,39.5),(-17,-13.5,41+w*.8),(-26,-13,43+w*1.6)]
         knit(P0,3.5,RED,True); T=smoothpath(tl,60); knit(T,np.interp(np.arange(60),[0,59],[2.7,3.1])[0],RED)

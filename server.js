@@ -1,4 +1,4 @@
-// Serves the game: index.html plus art.js (the Blender pictures). Railway provides PORT.
+// Serves the game: index.html plus art.js and art2.js (the Blender pictures for levels 1 and 2). Railway provides PORT.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -10,7 +10,8 @@ const load = (name, type) => {
   const etag = '"' + crypto.createHash('sha1').update(body).digest('hex') + '"';
   return { type, body, gzip: zlib.gzipSync(body, { level: 9 }), etag };
 };
-const files = { '/index.html': load('index.html', 'text/html; charset=utf-8'), '/art.js': load('art.js', 'text/javascript; charset=utf-8') };
+const files = { '/index.html': load('index.html', 'text/html; charset=utf-8') };
+for (const name of ['art.js', 'art2.js']) files['/' + name] = load(name, 'text/javascript; charset=utf-8');
 files['/'] = files['/index.html'];
 const port = process.env.PORT || 3000;
 
