@@ -112,6 +112,7 @@ function sfx(k){
   if(k=='slurp'){noise(n,.9,.5,500,4,3600);tone(240,n,.9,.09,'sine',1100)}
   if(k=='gulp'){tone(420,n,.14,.4,'sine',120);tone(160,n+.13,.16,.4,'sine',420)}
   if(k=='blow')for(let i=0;i<5;i++)tone(200+i*70,n+i*.17,.15,.16,'sine',300+i*80);
+  if(k=='dun')[[0,98],[.45,92],[.9,73]].forEach(([d,f],i)=>{const l=i==2?1.6:.4;for(const m of[1,1.5,2])tone(f*m,n+d,l,.2,'sawtooth');noise(n+d,.15,.4,200,1)});
   if(k=='flip'){for(let i=0;i<6;i++)tone(rnd(90,130)+i*16,n+i*.028,.06,.38,'sawtooth',rnd(60,90)+i*14);tone(180,n,.25,.12,'sine',760)}
   if(k=='land5')tone(120,n,.09,.22,'sine',55);
   if(k=='kaboom'){noise(n,3.2,1,500,.6,40);noise(n,.5,.9,2400,.6,300);tone(90,n,2.6,.8,'sine',24);tone(60,n+.15,2.2,.5,'sawtooth',22)}
@@ -189,7 +190,7 @@ function levels(show){const box=$('lvs');box.textContent='';if(show)for(let n=1;
 function card(h,m,b){levels(most>1&&b&&mode!='pause');$('t').textContent=h;$('m').textContent=m;$('go').textContent=b;$('go').hidden=!b;$('card').hidden=false}
 function start(){
   if(mode=='scene')sprites={};reset();if([2,3,4,5].some(n=>n<=level&&!packs[n])){mode='wait';card('Level '+level,['Travelling to the year 3000...','Setting the table...','Travelling to the year 3029...','Leaving the planet...'][level-2],'');return}
-  if(mode=='dead')song=(song+1)%SONGS.length;mode='run';if(level>1&&sprites.warm2!=level){sprites.warm2=level;rewarm()}note=level>1?{say:2.6,msg:['Christmas 3000','Dinner time!','Christmas 3029','Space!'][level-2]}:null;pos=0;$('card').hidden=true;$('pause').textContent='Pause';if(level==4)rest4();else if(level==5)rest5();else jump();if(arrive){arrive=false;D.held=false;warp=D.x-6}}
+  if(mode=='dead')song=(song+1)%SONGS.length;mode='run';if(level>1&&sprites.warm2!=level){sprites.warm2=level;rewarm()}note=level>1?{say:level==5?5:2.6,msg:['Christmas 3000','Dinner time!','Christmas 3029','The Day the Dinosaurs Died'][level-2]}:null;pos=0;$('card').hidden=true;$('pause').textContent='Pause';if(level==4)rest4();else if(level==5)rest5();else jump();if(arrive){arrive=false;D.held=false;warp=D.x-6}}
 function pause(){
   if(mode=='run'){mode='pause';D.held=D.duck=false;card('Paused','Your run is waiting right where you left it.','Keep running');$('pause').textContent='Resume'}
   else if(mode=='pause'){mode='run';$('card').hidden=true;$('pause').textContent='Pause'}
@@ -803,9 +804,9 @@ function scene4(){
   snow();x.restore();if(done){x.fillStyle='#14062e66';x.fillRect(0,0,W,H)}lights();
 }
 /* ---------- level 5: outer space. A burp turns gravity upside down ---------- */
-const LEN5=12300,lane5=()=>{CH=Math.max(300,Math.min(370,H*.34));const m=H/2+8;return{t:m-CH/2,b:m+CH/2}},part5=()=>Math.min(1,F.d/LEN5);
+const LEN5=12840,lane5=()=>{CH=Math.max(300,Math.min(370,H*.34));const m=H/2+8;return{t:m-CH/2,b:m+CH/2}},part5=()=>Math.min(1,F.d/LEN5);
 const SIZE5={alien:[14,38],crystal:[19,36],flag:[8,56],loo:[15,40]};
-const rest5=()=>{lane5();F={d:0,q:0,gate:0,g:1,lean:1,down:true,side:1,ufo:0};D.x=130;D.y=34;D.vy=0;D.held=false;next=420;obs=[];items=[];document.body.className='fly'};
+const rest5=()=>{lane5();F={d:0,q:0,gate:0,g:1,lean:1,down:true,side:1,ufo:0};D.x=130;D.y=34;D.vy=0;D.held=false;next=960;sfx('dun');obs=[];items=[];document.body.className='fly'};
 function flip5(){F.g*=-1;F.down=false;early=0;sfx('flip');const y=lane5().b-D.y;for(let i=0;i<12;i++)bits.push({x:D.x+rnd(-14,14),y:y+F.g*-24,vx:rnd(-150,30),vy:-F.g*rnd(60,220),r:rnd(4,9),c:pick(['#b8f04acc','#d8ff8acc','#7fd63acc']),l:rnd(.3,.6),up:1})}
 /* where a thing is, measured up from the floor */
 function box5(o){if(o.k=='ufo')return[29,CH/2-13+Math.sin(t*2+o.ph)*6,CH/2+15+Math.sin(t*2+o.ph)*6];if(o.k=='meteor')return[14,...(o.s>0?[16,48]:[CH-48,CH-16])];const[w,h]=SIZE5[o.k];return[w,...(o.s>0?[-20,h]:[CH-h,CH+20])]}
@@ -881,7 +882,10 @@ function draw5(dt){
   x.font='22px "Lilita One",Impact,sans-serif';x.textAlign='center';
   for(const v of pops){x.globalAlpha=Math.min(1,v.l*2);x.lineWidth=4;x.strokeStyle='#2a1040';x.lineJoin='round';x.strokeText('+25',v.x,v.y-18);x.fillStyle='#ffd24a';x.fillText('+25',v.x,v.y-18)}x.globalAlpha=1;
   const w=Math.min(230,W*.42),bx=W/2-w/2,by=L.b+27;box(bx-3,by-3,w+6,18,9,'#1a0f45');box(bx,by,w,12,6,'#ffffff30');if(p>.03)box(bx,by,w*p,12,6,'#ffd24a');x.font='14px "Lilita One",Impact,sans-serif';x.textAlign='left';x.fillStyle='#fff';x.fillText(Math.floor(p*100)+'%',bx+w+10,by+11);
-  if(note&&note.say>0&&mode=='run'){x.save();x.globalAlpha=Math.min(1,note.say*2);x.translate(W/2,L.t+CH*.36+(calm?0:Math.sin(t*6)*3));x.scale(1.5,1.5);x.font='22px "Lilita One",Impact,sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#1a0f45';x.lineJoin='round';x.strokeText(note.msg,0,0);x.fillStyle='#fff';x.fillText(note.msg,0,0);x.restore()}
+  if(note&&!note.two&&mode=='run'){
+    const u=Math.min(1,(5-note.say)*2.5,(note.say-1.9)*3),y=L.t+CH*.36;x.save();x.globalAlpha=Math.max(0,u);x.fillStyle='#000d';x.fillRect(-20,y-36,W+40,72);
+    x.font=Math.min(38,W/15)*(1.04-.008*note.say)+'px "Lilita One",Impact,sans-serif';x.textAlign='center';x.fillStyle='#ff5a3a';x.fillText(note.msg,W/2,y+12);x.restore();
+  }else if(note&&note.say>0&&mode=='run'){x.save();x.globalAlpha=Math.min(1,note.say*2);x.translate(W/2,L.t+CH*.36+(calm?0:Math.sin(t*6)*3));x.scale(1.5,1.5);x.font='22px "Lilita One",Impact,sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#1a0f45';x.lineJoin='round';x.strokeText(note.msg,0,0);x.fillStyle='#fff';x.fillText(note.msg,0,0);x.restore()}
   x.restore();lights();
 }
 /* the fifth ending: what really happened to the dinosaurs */
