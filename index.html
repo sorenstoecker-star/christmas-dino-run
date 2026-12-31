@@ -186,7 +186,7 @@ function hit(o){
   return o.x+5<r&&o.x+o.w-5>l&&a+4<D.y+h&&a+o.h-5>b;
 }
 const sleighX=()=>ev?ev.x:mod(fly,W+620)-270,sleighY=()=>Math.max(G*.4,G-300)+Math.sin(t*.8)*7+(ev?(ev.k-.85)*90:0);
-const slow=()=>mode=='run'&&ev&&(ev.left>0||(ev.n==2||obs.some(o=>o.T&&o.x>D.x-60)));
+const slow=()=>mode=='run'&&!!ev;
 function drop(){
   /* leaves Santa's hands upright, then makes one to three turns and stops at its resting angle */
   const r=pick([0,0,1,2,2,3]),a=r*Math.PI/2+(r==2?pick([-.17,.17]):rnd(-.06,.06));sfx('drop');ev.threw=.3;
@@ -200,13 +200,11 @@ function deliver(dt,d){
     ev.wait-=d;if(ev.x!=tx||ev.k<1.1)ev.wait=Math.max(ev.wait,speed*.6);
     ev.h=Math.max(0,Math.min(1,(1-ev.wait/(speed*.6))*1.3));
     if(ev.x==tx&&ev.wait<=0){
-      drop();ev.wait=speed*rnd(.9,1.15)+50;
-      if(!--ev.left&&ev.n<2)next=Math.max(100,speed*(DROP+1.1)-(W+40-tx));
+      drop();ev.wait=speed*rnd(.9,1.15)+50;ev.left--;
     }
-  }else if(ev.n==2)finale(dt,d,Math.min(tx,W-330));
-  else{ev.v+=700*dt;ev.x+=ev.v*dt;if(ev.x>W+80&&!slow()){ev=null;fly=0}}
+  }else finale(dt,d,Math.min(tx,W-330));
 }
-/* the second delivery goes wrong: reindeer drop off one by one, Santa bails out, the sleigh crashes */
+/* and then it all goes wrong: reindeer drop off one by one, Santa bails out, the sleigh crashes */
 function finale(dt,d,fx){
   ev.x=Math.max(fx,ev.x-90*dt);ev.wait-=d;if(ev.x>fx||ev.wait>0)return;
   if(ev.deer){
@@ -264,7 +262,7 @@ function step(dt){
     D.vy-=(D.duck?5200:2500)*dt;D.y+=D.vy*dt;
     if(D.y<=0){const h=D.held;D.y=0;D.vy=0;puff(6);if(early>t){jump();D.held=h}}
   }else if(D.duck&&Math.random()<dt*14)puff(1);
-  if(!ev&&total()>=nextDrop){ev={n:(nextDrop+500)/1000,deer:3,x:sleighX(),left:10,v:60,say:2.2,msg:'Special delivery!',k:.85,h:0,threw:0,c:0,wait:Math.max(0,W-Math.min(W-290,820))+speed*.95};next=1e9;nextDrop+=1000;sfx('mile')}
+  if(!ev&&total()>=nextDrop){ev={deer:3,x:sleighX(),left:10,say:2.2,msg:'Special delivery!',k:.85,h:0,threw:0,c:0,wait:Math.max(0,W-Math.min(W-290,820))+speed*.95};next=1e9;sfx('mile')}
   if(ev)deliver(dt,d);
   next-=d;nextBell-=d;
   if(next<=0){
