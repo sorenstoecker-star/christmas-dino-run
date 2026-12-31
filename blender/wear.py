@@ -6,8 +6,8 @@ def shell(body,off,box,mt,col=None,res=.5,edge=.35):
     x0,x1,z0,z1=box
     def f(p):
         d=body(p)-off; x,z=p[...,0],p[...,2]; r=np.maximum(np.maximum(x0-x,x-x1),np.maximum(z0-z,z-z1)); return np.maximum(d,r)
-    f.bb=(np.array([x0-1,-24,z0-1.]),np.array([x1+1,24,z1+1.])); return sculpt(f,res,'wear',col,mt)
-def suit(body,hx,hz,duck,dz):
+    f.bb=(np.array([x0-1,-48,z0-1.]),np.array([x1+1,48,z1+1.])); return sculpt(f,res,'wear',col,mt)
+def suit(body,hx,hz,duck,dz,fat=False):
     st=mat('#c3ccd8',metal=1.,rough=.2,bump=('noise',.5,.08,.3)); bl=mat('#1d5fd0',metal=.7,rough=.22,coat=1.,coatr=.04); neon=mat('#38e8ff',emc='#38e8ff',emit=3.2)
     b=(-15,19,13+dz*.75,42+dz) if not duck else (-14,25,3,31)
     shell(body,1.5,(b[0],b[1],(b[2]+b[3])/2-2,b[3]-2),st); shell(body,1.3,(b[0]-1,b[1],b[2]-4,(b[2]+b[3])/2-3.2),bl); shell(body,1.75,(b[0]-1,b[1]+1,(b[2]+b[3])/2-3.3,(b[2]+b[3])/2-1.9),neon)
@@ -34,16 +34,40 @@ def pic(kind):
             for j in range(-1,6):
                 x=(i+.5*(j%2))*104+52; y=j*96+48; r=25; d.ellipse([x-r*1.05,y-r,x+r*.05,y+r*.1],fill='#e2183c'); d.ellipse([x-r*.05,y-r,x+r*1.05,y+r*.1],fill='#e2183c'); d.polygon([(x-r*1.02,y-r*.28),(x+r*1.02,y-r*.28),(x,y+r*1.15)],fill='#e2183c')
     return (np.asarray(im)/255.)**2.2
-def duckie(body,hx,hz,duck,dz):
+def duckie(body,hx,hz,duck,dz,fat=False):
+    ZB,ZT=(23.2,43.5) if not fat else (22,59)
+    if duck: ZB,ZT=12,32
     A,H=pic('duck'),pic('heart'); base=np.array(((np.array([255,143,192])/255.)**2.2))
     def sc(v):
-        c=np.tile(base,(len(v),1)); u=(v[:,1]/23+.5); w=1-((v[:,2]-31.4)/15.2+.5); k=(v[:,0]>3)&(u>0)&(u<1)&(w>0)&(w<1)
-        i=(w[k]*511).astype(int); j=(u[k]*511).astype(int); c[k]=A[i,j]; e=(v[:,2]<24.4)|(v[:,2]>42.6); c[e]=arr('#e0357f'); return c
+        c=np.tile(base,(len(v),1)); u=(v[:,1]/(46 if fat else 23)+.5); w=1-((v[:,2]-(40 if fat else 31.4))/(29 if fat else 15.2)+.5); k=(v[:,0]>3)&(not duck)&(u>0)&(u<1)&(w>0)&(w<1)
+        i=(w[k]*511).astype(int); j=(u[k]*511).astype(int); c[k]=A[i,j]; e=(v[:,2]<ZB+1.2)|(v[:,2]>ZT-.9); c[e]=arr('#e0357f'); return c
     def bc(v):
-        a=np.arctan2(v[:,1],v[:,0]-1)*15; u=(a/26)%1; w=1-((v[:,2]-9)/26)%1; c=H[np.clip((w*511).astype(int),0,511),(u*511).astype(int)]; e=(v[:,2]>21.2); c=c.copy(); c[e]=arr('#e0357f'); return c
+        a=np.arctan2(v[:,1],v[:,0]-1)*15; u=(a/26)%1; w=1-((v[:,2]-9)/26)%1; c=H[np.clip((w*511).astype(int),0,511),(u*511).astype(int)]; e=(v[:,2]>ZB-2); c=c.copy(); c[e]=arr('#e0357f'); return c
     cl=dict(attr=True,rough=.85,sheen=.15,bump=[('weave',1.6,.12,.15),('noise',.22,.35,1.4)])
-    shell(body,1.1,(-14,30,23.2,43.5),mat(**cl),sc,.26); shell(body,1.5,(-15,30,9,23.4),mat(**cl),bc,.26)
-DN.OUTFITS=dict(suit=suit,duck=duckie)
+    shell(body,1.1,(-14 if not fat else -26,30+fat*6,ZB,ZT),mat(**cl),sc,.26); shell(body,1.5,(-15 if not fat else -27,30+fat*6,9 if not duck else 3,ZB+.2),mat(**cl),bc,.26)
+def mom(body,hx,hz,duck,dz,fat=False):
+    from PIL import ImageFont
+    n=512; im=Image.new('RGB',(n,n),'#fff4d8'); d=ImageDraw.Draw(im); f=ImageFont.truetype(FONT,150); b=d.textbbox((0,0),'MOM',font=f); d.text((256-(b[0]+b[2])/2,170),'MOM',font=f,fill='#d4145a',stroke_width=6,stroke_fill='#d4145a')
+    for i in range(6): d.ellipse([i*92+4,30,i*92+58,84],fill='#ff8fc0'); d.ellipse([i*92+4,430,i*92+58,484],fill='#ff8fc0')
+    A=(np.asarray(im)/255.)**2.2
+    def ac(v): u=np.clip(v[:,1]/24+.5,0,.999); w=np.clip(1-(v[:,2]-11)/28,0,.999); c=A[(w*512).astype(int),(u*512).astype(int)].copy(); e=(v[:,2]<11.4)|(np.abs(v[:,1])>12.6); c[e]=arr('#d4145a'); return c
+    cl=dict(rough=.85,sheen=.15,bump=[('weave',1.6,.12,.15),('noise',.22,.35,1.4)]); shell(body,.9,(-15,30,9,42.5),mat('#7a4fc0',**cl)); shell(body,1.7,(7,32,10,38),mat(attr=True,**cl),ac,.28)
+    pe=mat('#fbf6ee',rough=.12,coat=1.,sss=.2)
+    for p in ring((6.4,0,43.4),11.6,11.6,.14,28): ball(p,1.7,pe,seg=18)
+    c=(('#ff7ab8',0),('#ffd24a',1),('#66d0ff',2)); cm=lambda h:mat(h,rough=.35,coat=.4)
+    for i in range(5):
+        a=-1.0+i*.5; x=hx-9+i*4.6; z=hz+12.6+math.sin((i+.6)/5.2*math.pi)*3.4-3.2; tube([(x,-9.5+abs(i-2)*1.6,z),(x,9.5-abs(i-2)*1.6,z)],3.3,cm(c[i%3][0]),24,bump=lambda L,A:.35*np.abs(np.sin(A*6)))
+        tube(smoothpath([(x+3.1,-7,z+.4),(x+3.4,0,z+.6),(x+3.1,7,z+.4)],10),1.0,mat('#a03a12',rough=.5),8)
+    lip=mat('#e01846',rough=.12,coat=1.)
+    mzf=lambda x:hz-8.2+((x-hx-15)/9)**2*2.4
+    for o,rr in((1.0,1.25),(-1.3,1.45)):
+        L=[]
+        for q in np.linspace(-1.25,1.25,26): x=hx+17.4+math.cos(q)*7.6; y=math.sin(q)*8.2; L.append((x-1.2,y,mzf(x)+o*.9))
+        tube(np.array(L),np.sin(np.linspace(.35,math.pi-.35,26))**.5*rr,lip,14)
+    for s in(-1,1):
+        for i in range(4): e=np.array([hx+7.6+i*1.7,s*(14.6-i*.45),hz+10.4-i*.5]); tube(smoothpath([e,e+[1.0,s*1.7,1.6],e+[2.6,s*2.6,3.2]],8),np.linspace(.42,.14,8),mat('#1a0f14'),6)
+        ball((hx-2,s*13,hz-3),2.3,GOLD())
+DN.OUTFITS=dict(mom=mom,suit=suit,duck=duckie)
 def scrap(k):
     """torn halves of the space suit"""
     st=mat('#c3ccd8',metal=1.,rough=.2,bump=('noise',.5,.08,.3)); bl=mat('#1d5fd0',metal=.7,rough=.22,coat=1.); ne=mat('#38e8ff',emc='#38e8ff',emit=3)

@@ -30,17 +30,20 @@ def eye(c,r,look=(.75,-.66,.05),state='open',mt=None,iris=('#7a3d08','#f2a92c'))
         s=np.array([.97,-.24,0]); 
         p=np.array(c)+np.array([.25,-.97,.1])*r*1.02
         for q in(-1,1): tube(smoothpath([p+(s*-.62+np.array([0,0,-q*.62]))*r,p+np.array([0,-.5,0]),p+(s*.62+np.array([0,0,q*.62]))*r],16),.95,mat('#15242c',rough=.3,coat=.6))
-def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3,outfit=None,flex=None):
+def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3,outfit=None,flex=None,fat=False,cheeks=False):
     """same proportions as the drawn one: hips at 27, head at 53, faces +x"""
     s1,s2=math.sin(ph)*9,math.sin(ph+math.pi)*9
     if pose=='jump': s1,s2=-7,9
     if pose=='idle': s1,s2=0,0
     dz=-13 if duck else 0; hx,hz=(27,34) if duck else (9,53); w=math.sin(ph/1)*2.5 if pose=='run' else 1
+    if fat: hz=71
     P=[(ell((-2,0,27+dz*.55),(19,14.5,16.5)),4)]
-    nk=(16,0,30) if duck else (6,0,43)
+    if fat: P=[(ell((0,0,34),(31,30,29)),4)]
+    nk=(16,0,30) if duck else (6,0,43 if not fat else 60)
     P+=[(cap((3,0,31+dz*.55),nk,13,9.3),6),(cap(nk,(hx,0,hz-2),9.3,10.5),5),(ell((hx,0,hz+.5),(14.2,12.6,12.6)),3),(cap((hx+5,0,hz-3.4),(hx+16.5,0,hz-4.2),9.2,7.7),4.5),(ell((hx+20,3.2,hz+1),2.3),2.5),(ell((hx+20,-3.2,hz+1),2.3),2.5)]
     for s in(-1,1): P.append((ell((hx+4.5,s*9.3,hz+6),(6.3,3.6,6.3)),2.5))
     P+=[(g,6) for g in chain([(-10,0,25+dz*.5),(-24,0,21+dz*.4),(-37,w,24+dz*.3),(-48,w*2,33+dz*.3)],[12,8.4,4.6,1.4])]
+    if cheeks: P+=[(ell((hx+11,s*9.5,hz-5.5),(8.6,7.6,7.4)),3) for s in(-1,1)]
     legs=[]
     for a,o,y in((-8,s1,8),(5,s2,-8)):
         up=max(0,o)*.62; top=(a,y*.9,19+dz*.55); kn=(a+o*.62+2,y,10.5+up+dz*.2); an=(a+o-1.5,y,4.8+up)
@@ -49,6 +52,8 @@ def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3,
     arms=[]
     for y in(-1,1):
         sh=(15,y*11,24) if duck else (9,y*12,32); el_=(sh[0]+5,y*14,sh[2]-6); ha=(sh[0]+11.5,y*13,sh[2]-4+(math.sin(ph*1+y)*1.2 if pose=='run' else 0))
+        if fat: sh=(8,y*25,42); el_=(12,y*35,45); ha=(14,y*43,49)
+        if flex=='hold': el_=(sh[0]+8,y*15,sh[2]-3); ha=(sh[0]+20,y*11,sh[2]+1)
         if flex=='up': el_=(sh[0]+1,y*20,sh[2]+1); ha=(sh[0]+3,y*19,sh[2]+11)
         if flex=='in': el_=(sh[0]+7,y*13,sh[2]-5); ha=(sh[0]+11,y*4,sh[2]+1)
         arms.append((sh,el_,ha)); P+=[(cap(sh,el_,4.6,3.5),2.5),(cap(el_,ha,3.5,2.9),2)]
@@ -83,6 +88,7 @@ def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3,
     sp=mat('#ff9d1f',rough=.25,coat=.9,sss=.25,sssr=1.5,bump=('noise',.8,.3,.4))
     line=[(-3,46,1.15),(-10,41.5,1.25),(-17.5,35.5,1.15),(-25,30.6,.95),(-32.5,28.6,.75),(-39.5,30.5,.52)]
     if duck: line=[(4,31.5,1),(-5,34,1.2),(-13,31,1.15),(-21,26,1),(-29,23,.8),(-37,24,.6)]
+    if fat: line=[(-24,60,1.2),(-31,48,1.1)]
     for a,z,k in line: 
         g=union([cap((a,0,z-3*k),(a-2.6*k,0,z+5.2*k),3.7*k,.35)]); gf=lambda p,g=g:g(p*np.array([1,1.9,1])); gf.bb=g.bb; sculpt(gf,.35,mat=sp)
     # face
@@ -94,8 +100,8 @@ def dino(pose='run',ph=0,duck=False,look='open',beard=False,hatted=True,yaw=-.3,
     if look=='open':
         for s in(-1,1): pass
     # scarf
-    if outfit: OUTFITS[outfit](body,hx,hz,duck,dz)
-    if outfit!='duck':
+    if outfit: OUTFITS[outfit](body,hx,hz,duck,dz,fat)
+    if outfit not in('duck','mom'):
         if duck: P0=ring((17,0,28.5),11.6,11.4,.75); tl=[(8,-8,30),(0,-12,29),(-10,-13,31),(-20,-12,33+w)]
         else: P0=ring((5.6,0,41.4),12.2,12.2,.12,wob=.4); tl=[(0,-11,40),(-8,-13,39.5),(-17,-13.5,41+w*.8),(-26,-13,43+w*1.6)]
         knit(P0,3.5,RED,True); T=smoothpath(tl,60); knit(T,np.interp(np.arange(60),[0,59],[2.7,3.1])[0],RED)
