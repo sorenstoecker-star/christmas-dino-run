@@ -640,7 +640,7 @@ function scene3(){
 function shout(s,a,b,size,al,c='#ff4a3a'){x.save();x.globalAlpha=Math.max(0,al);x.translate(a,b);x.rotate(-.08);x.font=size+'px "Lilita One",Impact,sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=size*.26;x.strokeStyle='#fff';x.strokeText(s,0,0);x.fillStyle=c;x.fillText(s,0,0);x.restore()}
 /* ---------- level 4: Christmas 3029, powered by burps ---------- */
 /* CH is how tall the flying space is: more on a phone held upright */
-let CH=320;const LEN=16500,lane=()=>{CH=Math.max(320,Math.min(500,H*.44));const m=H/2+10;return{t:m-CH/2,b:m+CH/2}};
+let CH=320;const LEN=11550,lane=()=>{CH=Math.max(320,Math.min(500,H*.44));const m=H/2+10;return{t:m-CH/2,b:m+CH/2}};
 const SKIES4=[['#04021a','#1b1464','#8a2be2'],['#02101f','#063f5c','#19d3a2'],['#14021f','#5a0f5c','#ff5a8a']];
 let F={d:0,last:CH/2,q:0,snd:0,calmer:0,size:3,pop:9,gate:0};
 const rest4=()=>{lane();F={d:0,last:CH/2,q:0,snd:0,calmer:0,size:3,pop:9,gate:0};D.x=120;D.y=CH/2+10;D.vy=60;next=430;obs=[];items=[];document.body.className='fly'};
@@ -654,7 +654,7 @@ function bump4(o){
   return Math.abs(o.x-D.x)<16+wx&&y-28<hi&&y+28>lo;
 }
 function spawn4(){
-  const p=part4(),gap=178-30*p,X=W+70;
+  const p=part4()*.7,gap=178-30*p,X=W+70;
   if(p>.14&&!F.calmer&&Math.random()<.36){
     F.calmer=1;const r=Math.random(),ph=rnd(0,6);
     if(p>.3&&r<.45){obs.push({k:'holo',x:X,ph});next=380+(CH-320)*1.2}
@@ -672,7 +672,7 @@ function step4(dt){
   if(mode=='dead'||mode=='won')return;
   if(mode!='run')return;
   if(note&&note.say<1.9&&!note.two){note.two=1;note.say=3;note.msg='Hold to BURP!'}
-  const p=part4();speed=285+75*p;const d=speed*dt;dist+=d;F.d+=d;score+=d/32;
+  const p=part4();speed=285+52*p;const d=speed*dt;dist+=d;F.d+=d;score+=d/32;
   D.vy=Math.max(-285,Math.min(285,D.vy+(D.held?950:-800)*dt));D.y+=D.vy*dt;
   if(D.y<30){D.y=30;D.vy=0}if(D.y>CH-32){D.y=CH-32;D.vy=0}
   if(D.held){
