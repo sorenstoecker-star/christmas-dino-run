@@ -35,16 +35,18 @@ def pic(kind):
                 x=(i+.5*(j%2))*104+52; y=j*96+48; r=25; d.ellipse([x-r*1.05,y-r,x+r*.05,y+r*.1],fill='#e2183c'); d.ellipse([x-r*.05,y-r,x+r*1.05,y+r*.1],fill='#e2183c'); d.polygon([(x-r*1.02,y-r*.28),(x+r*1.02,y-r*.28),(x,y+r*1.15)],fill='#e2183c')
     return (np.asarray(im)/255.)**2.2
 def duckie(body,hx,hz,duck,dz,fat=False):
-    ZB,ZT=(23.2,43.5) if not fat else (22,59)
+    F=max(float(fat),0.); thin=fat<0; L=lambda a,b:a+(b-a)*F; o1,o2=(1.1,1.5) if not thin else (3.6,3.1)
+    ZB,ZT=L(23.2,22),L(43.5,59)
+    if thin: ZB,ZT=19.5,40
     if duck: ZB,ZT=12,32
     A,H=pic('duck'),pic('heart'); base=np.array(((np.array([255,143,192])/255.)**2.2))
     def sc(v):
-        c=np.tile(base,(len(v),1)); u=(v[:,1]/(46 if fat else 23)+.5); w=1-((v[:,2]-(40 if fat else 31.4))/(29 if fat else 15.2)+.5); k=(v[:,0]>3)&(not duck)&(u>0)&(u<1)&(w>0)&(w<1)
+        c=np.tile(base,(len(v),1)); u=(v[:,1]/(L(23,46) if not thin else 21)+.5); w=1-((v[:,2]-(L(31.4,40) if not thin else 29.6))/L(15.2,29)+.5); k=(v[:,0]>3)&(not duck)&(u>0)&(u<1)&(w>0)&(w<1)
         i=(w[k]*511).astype(int); j=(u[k]*511).astype(int); c[k]=A[i,j]; e=(v[:,2]<ZB+1.2)|(v[:,2]>ZT-.9); c[e]=arr('#e0357f'); return c
     def bc(v):
         a=np.arctan2(v[:,1],v[:,0]-1)*15; u=(a/26)%1; w=1-((v[:,2]-9)/26)%1; c=H[np.clip((w*511).astype(int),0,511),(u*511).astype(int)]; e=(v[:,2]>ZB-2); c=c.copy(); c[e]=arr('#e0357f'); return c
     cl=dict(attr=True,rough=.85,sheen=.15,bump=[('weave',1.6,.12,.15),('noise',.22,.35,1.4)])
-    shell(body,1.1,(-14 if not fat else -26,30+fat*6,ZB,ZT),mat(**cl),sc,.26); shell(body,1.5,(-15 if not fat else -27,30+fat*6,9 if not duck else 3,ZB+.2),mat(**cl),bc,.26)
+    shell(body,o1,(-L(14,26),30+F*6,ZB,ZT),mat(**cl),sc,.26); shell(body,o2,(-L(15,27),30+F*6,9 if not duck else 3,ZB+.2),mat(**cl),bc,.26)
 def mom(body,hx,hz,duck,dz,fat=False):
     from PIL import ImageFont
     n=512; im=Image.new('RGB',(n,n),'#fff4d8'); d=ImageDraw.Draw(im); f=ImageFont.truetype(FONT,150); b=d.textbbox((0,0),'MOM',font=f); d.text((256-(b[0]+b[2])/2,170),'MOM',font=f,fill='#d4145a',stroke_width=6,stroke_fill='#d4145a')

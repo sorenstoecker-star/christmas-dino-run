@@ -1,4 +1,4 @@
-// Serves the game: index.html plus art.js, art2.js and art3.js (the Blender pictures, one file per level). Railway provides PORT.
+// Serves the game: index.html plus art.js, art2.js, art3.js and art4.js (the Blender pictures, one file per level). Railway provides PORT.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,7 +11,7 @@ const load = (name, type) => {
   return { type, body, gzip: zlib.gzipSync(body, { level: 9 }), etag };
 };
 const files = { '/index.html': load('index.html', 'text/html; charset=utf-8') };
-for (const name of ['art.js', 'art2.js', 'art3.js']) files['/' + name] = load(name, 'text/javascript; charset=utf-8');
+for (const name of ['art.js', 'art2.js', 'art3.js', 'art4.js']) files['/' + name] = load(name, 'text/javascript; charset=utf-8');
 files['/'] = files['/index.html'];
 const port = process.env.PORT || 3000;
 
