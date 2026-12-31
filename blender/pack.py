@@ -1,0 +1,12 @@
+import json,glob,base64,io,os
+from PIL import Image
+out={}; tot=0
+for f in sorted(glob.glob('out/*.json')):
+    n=os.path.basename(f)[:-5]; l,t,r,b,q=json.load(open(f)); m=Image.open(f'out/{n}.png').convert('RGBA'); sx=(r-l)/m.width; sy=(b-t)/m.height
+    if n=='ground':
+        # hide the join: near the side edges, fade to the same picture shifted by half a tile
+        import numpy as np
+        a=np.asarray(m).astype(float); w=a.shape[1]; e=np.minimum(np.arange(w)+.5,w-np.arange(w)-.5)/w; k=np.clip(1-e/.16,0,1); k=(k*k*(3-2*k))[None,:,None]; m=Image.fromarray((a*(1-k)+np.roll(a,w//2,1)*k).round().astype('uint8'))
+    bb=m.getchannel('A').point(lambda v:255 if v>3 else 0).getbbox(); m=m.crop(bb); B=io.BytesIO(); m.save(B,'WEBP',quality=80 if n!='ground' else 76,alpha_quality=85,method=6); d=B.getvalue(); tot+=len(d)
+    out[n]=[round(l+bb[0]*sx,2),round(t+bb[1]*sy,2),round(m.width*sx,2),round(m.height*sy,2),'data:image/webp;base64,'+base64.b64encode(d).decode()]
+open('../art.js','w').write('/* Rendered in Blender. name: [left, top, width, height, picture] */\nconst PICS={\n'+',\n'.join(f'{json.dumps(k)}:{json.dumps(v)}' for k,v in out.items())+'\n};\n'); print(len(out),'pictures',tot//1024,'KB')
